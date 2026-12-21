@@ -1,0 +1,32 @@
+Package: chatR
+Title: Toolbox to use local AI in scholR
+Version: 1.00
+Date: 2026-12-16
+Authors@R: 
+    person(given = "Nicolas",
+           family = "Mangin",
+           role = c("aut", "cre"),
+           email = "nicolas.jb.mangin@gmail.com",
+           comment = c(ORCID = "0000-0002-1597-9376"))
+Description: Functions and modules introducing a UI towards a local AI.
+Encoding: UTF-8
+License: GPL-3 | file LICENSE
+Depends: R (>= 3.6)
+Roxygen: list(markdown = TRUE)
+Imports:
+    dplyr,
+    shiny,
+    shinyWidgets,
+    stringi,
+    ellmer,
+    jsonlite,
+    stringr,
+    purrr,
+    tibble,
+    shinydashboard,
+    diffmatchpatch,
+    readxl,
+    kableExtra,
+    stringdist,
+    knitr
+Config/roxygen2/version: 8.1.2
