@@ -35,6 +35,10 @@ chat_server <- function(id, course_data, course_paths){
   ns <- shiny::NS(id)
   shiny::moduleServer(id, function(input, output, session) {
     
+    
+    ############################################################################
+    # Load and prepare
+    
     text <- NULL
     language <- NULL
     outcome <- NULL
@@ -43,6 +47,11 @@ chat_server <- function(id, course_data, course_paths){
     definitions <- shiny::reactive({
       readxl::read_excel(base::paste0(course_paths()$subfolders$databases, "/definitions.xlsx"))
     })
+    
+    
+    
+    ############################################################################
+    # Input interface
     
     output$slctlanguagefrom <- shiny::renderUI({
       shiny::req(!base::is.null(course_data()$languages))
@@ -87,29 +96,7 @@ chat_server <- function(id, course_data, course_paths){
     })
     
     output$optionsai <- shiny::renderUI({
-      if (input$taskai == "Ask"){
-        
-      } else if (input$taskai == "Correct") {
-        base::list(
-          
-        )
-        
-      } else if (input$taskai == "Support") {
-        base::list(
-          
-        )
-        
-      } else if (input$taskai == "Challenge") {
-        base::list(
-          
-        )
-        
-      } else if (input$taskai == "Extend") {
-        base::list(
-          
-        )
-        
-      } else if (input$taskai == "Create") {
+      if (input$taskai == "Create") {
         
         outcomes <- course_data()$outcomes |>
           dplyr::left_join(
@@ -118,7 +105,9 @@ chat_server <- function(id, course_data, course_paths){
           ) |>
           dplyr::select(outcome, order, label) |>
           dplyr::arrange(order)
-        outcomes <- outcomes$label
+        outcomes <- outcomes$label |>
+          stringr::str_replace_all("_", " ") |>
+          base::tolower()
         
         base::list(
           shiny::fluidRow(
@@ -233,36 +222,36 @@ chat_server <- function(id, course_data, course_paths){
             )
           )
         })
+      } else {
+        base::list(
+          shinyWidgets::materialSwitch(
+            inputId = ns("renderRMD"),
+            label = "Render RMD", 
+            status = "primary",
+            right = TRUE,
+            value = TRUE
+          )
+        )
       }
     })
     
     
     
+    ############################################################################
+    # Process request
+    
     answerAI <- shiny::eventReactive(input$processtext, {
       
       shiny::req(base::nchar(input$textin) > 10)
       
-      if (input$taskai == "Ask"){
+      shinybusy::show_modal_spinner(
+        spin = "orbit",
+        text = "Preparing the answer."
+      )
+      
+      if (input$taskai == "Create") {
         
-      } else if (input$taskai == "Correct") {
-        
-        
-        
-      } else if (input$taskai == "Support") {
-        
-        
-        
-      } else if (input$taskai == "Challenge") {
-        
-        
-        
-      } else if (input$taskai == "Extend") {
-        
-        
-        
-      } else if (input$taskai == "Create") {
-        
-        chatR::design_questions(
+        answer <- chatR::design_questions(
           outcome = input$slctoutcome,
           level = input$slctlevel,
           type = input$slcttype,
@@ -275,7 +264,7 @@ chat_server <- function(id, course_data, course_paths){
         
       } else if (input$taskai == "Edit") {
         
-        chatR::edit_text(
+        answer <- chatR::edit_text(
           text = input$textin,
           language = input$slctexamlangfrom,
           model = "editing"
@@ -297,7 +286,7 @@ chat_server <- function(id, course_data, course_paths){
           explain <- FALSE
         }
         
-        chatR::proofread_text(
+        answer <- chatR::proofread_text(
           text = input$textin,
           language = input$slctexamlangfrom,
           definitions = definitions(),
@@ -311,7 +300,7 @@ chat_server <- function(id, course_data, course_paths){
         
       }  else if (input$taskai == "Translate") {
         
-        chatR::translate_text(
+        answer <- chatR::translate_text(
           text = input$textin,
           from = input$slctexamlangfrom,
           to = input$slctexamlangto,
@@ -320,35 +309,87 @@ chat_server <- function(id, course_data, course_paths){
           strict_terminology = input$translatestrict
         )
         
+      } else {
+        
+        if (input$taskai == "Investigate"){
+          
+          chat <- ellmer::chat_ollama(
+            model = "investigating"
+          )
+          
+          instructions <- base::paste0(
+            "Please answer the following question:\n\n",
+            input$textin
+          )
+          
+        } else if (input$taskai == "Correct") {
+          
+          chat <- ellmer::chat_ollama(
+            model = "investigating"
+          )
+          
+          instructions <- base::paste0(
+            "Please scrutinize the following passage and suggests corrections to address its flaws:\n\n",
+            input$textin
+          )
+          
+        } else if (input$taskai == "Support") {
+          
+          chat <- ellmer::chat_ollama(
+            model = "supporting"
+          )
+          
+          instructions <- base::paste0(
+            "Please suggests improvements and complements to strengthen the thesis defended in the following passage:\n\n",
+            input$textin
+          )
+          
+        } else if (input$taskai == "Challenge") {
+          
+          chat <- ellmer::chat_ollama(
+            model = "challenging"
+          )
+          
+          instructions <- base::paste0(
+            "Please challenge the following passage, expose and exploit its weaknesses and shortcomings to defend a different thesis:\n\n",
+            input$textin
+          )
+          
+        } else if (input$taskai == "Extend") {
+          
+          chat <- ellmer::chat_ollama(
+            model = "extending"
+          )
+          
+          instructions <- base::paste0(
+            "Please suggests additional themes, topics, or readings to dive deeper into the ideas addressed in the following passage:\n\n",
+            input$textin
+          )
+          
+        }
+        
+        answer <- chat$chat("instructions")
       }
       
+      shinybusy::remove_modal_spinner()
+      shinyalert::shinyalert(
+        "Answer generated", "You can now consult the answer in your interface.",
+        type = "success"
+      )
+      
+      answer
     })
     
     
+    
+    ############################################################################
+    # Display response
     
     output$outputai <- shiny::renderUI({
       
       shiny::req(!base::is.null(answerAI()))
       
-      if (input$taskai == "Ask"){
-        
-      } else if (input$taskai == "Correct") {
-        
-        
-        
-      } else if (input$taskai == "Support") {
-        
-        
-        
-      } else if (input$taskai == "Challenge") {
-        
-        
-        
-      } else if (input$taskai == "Extend") {
-        
-        
-        
-      } else if (input$taskai == "Create") {
+      if (input$taskai == "Create") {
         
         base::suppressWarnings(
           shiny::withMathJax(shiny::HTML(knitr::knit2html(
@@ -392,11 +433,7 @@ chat_server <- function(id, course_data, course_paths){
           
         } else {
           
-          base::suppressWarnings(
-            shiny::withMathJax(shiny::HTML(knitr::knit2html(
-              text = answerAI()$corrected_text, quiet = TRUE, template = FALSE
-            )))
-          )
+          answerAI()$corrected_text
           
         }
         
@@ -409,6 +446,22 @@ chat_server <- function(id, course_data, course_paths){
             text = answerAI(), quiet = TRUE, template = FALSE
           )))
         )
+        
+      } else {
+        
+        if (input$renderRMD){
+          
+          base::suppressWarnings(
+            shiny::withMathJax(shiny::HTML(knitr::knit2html(
+              text = answerAI(), quiet = TRUE, template = FALSE
+            )))
+          )
+          
+        } else {
+          
+          answerAI()
+          
+        }
         
       }
       

@@ -287,7 +287,7 @@ translate_text <- function(
 
   translation <- chat$chat(prompt)
 
-  text <- # 8. Return translation ----
+  # 8. Return translation ----
 
   return(base::trimws(translation))
 }
