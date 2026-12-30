@@ -311,64 +311,8 @@ chat_server <- function(id, course_data, course_paths){
         
       } else {
         
-        if (input$taskai == "Investigate"){
-          
-          chat <- ellmer::chat_ollama(
-            model = "investigating"
-          )
-          
-          instructions <- base::paste0(
-            "Please answer the following question:\n\n",
-            input$textin
-          )
-          
-        } else if (input$taskai == "Correct") {
-          
-          chat <- ellmer::chat_ollama(
-            model = "investigating"
-          )
-          
-          instructions <- base::paste0(
-            "Please scrutinize the following passage and suggests corrections to address its flaws:\n\n",
-            input$textin
-          )
-          
-        } else if (input$taskai == "Support") {
-          
-          chat <- ellmer::chat_ollama(
-            model = "supporting"
-          )
-          
-          instructions <- base::paste0(
-            "Please suggests improvements and complements to strengthen the thesis defended in the following passage:\n\n",
-            input$textin
-          )
-          
-        } else if (input$taskai == "Challenge") {
-          
-          chat <- ellmer::chat_ollama(
-            model = "challenging"
-          )
-          
-          instructions <- base::paste0(
-            "Please challenge the following passage, expose and exploit its weaknesses and shortcomings to defend a different thesis:\n\n",
-            input$textin
-          )
-          
-        } else if (input$taskai == "Extend") {
-          
-          chat <- ellmer::chat_ollama(
-            model = "extending"
-          )
-          
-          instructions <- base::paste0(
-            "Please suggests additional themes, topics, or readings to dive deeper into the ideas addressed in the following passage:\n\n",
-            input$textin
-          )
-          
-        }
+        chatR::analyze_text(text = input$textin, task = input$taskai)
         
-        answer <- chat$chat("instructions")
       }
       
       shinybusy::remove_modal_spinner()
