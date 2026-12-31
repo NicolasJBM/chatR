@@ -28,5 +28,8 @@ Imports:
     readxl,
     kableExtra,
     stringdist,
-    knitr
+    knitr,
+    xml2,
+    shinyalert,
+    shinybusy
 Config/roxygen2/version: 8.1.2

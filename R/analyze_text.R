@@ -5,6 +5,7 @@
 #' @param text Character.Sentence or paragraph which should be corrected.
 #' @param task Character. "Investigate", "Correct", "Support", "Challenge", or "Extend".
 #' @return Character. AI answer as Rmd output.
+#' @importFrom ellmer chat_ollama
 #' @export
 
 
@@ -57,5 +58,5 @@ analyze_text <- function(text, task){
     
   }
   
-  chat$chat("instructions")
+  chat$chat(instructions)
 }

@@ -27,8 +27,8 @@ chat_ui <- function(id){
           label = "Task:",
           choices = c(
             "Ask",
-            "Correct", "Support","Challenge","Extend",
-            "Create",
+            "Support","Challenge","Extend","Correct",
+            "Augment","Create",
             "Edit","Proofread","Translate"
           ),
           justified = TRUE,

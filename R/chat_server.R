@@ -156,6 +156,52 @@ chat_server <- function(id, course_data, course_paths){
           )
         )
         
+      } else if (input$taskai == "Augment") {
+        base::list(
+          shiny::tags$hr(),
+          shiny::fluidRow(
+            shiny::column(
+              3,
+              shiny::selectInput(
+                ns("slctintensity"),
+                "Intensity:",
+                choices = c("restrained", "moderate", "bold"),
+                selected = "moderate",
+                width = "100%"
+              )
+            ),
+            shiny::column(
+              3,
+              shiny::selectInput(
+                ns("slctstyle"),
+                "Style:",
+                choices = c("literary", "poetic", "philosophical", "academic", "narrative", "eloquent", "humorous"),
+                selected = "academic",
+                width = "100%"
+              )
+            ),
+            shiny::column(
+              3,
+              shinyWidgets::materialSwitch(
+                inputId = ns("explainaugment"),
+                label = "Explain changes", 
+                status = "primary",
+                right = TRUE,
+                value = TRUE
+              )
+            ),
+            shiny::column(
+              3,
+              shiny::selectInput(
+                ns("slctoutput"),
+                "Style:",
+                choices = c("json", "markdown", "xml"),
+                selected = "json",
+                width = "100%"
+              )
+            )
+          )
+        )
       } else if (input$taskai == "Edit") {
         base::list(shiny::uiOutput(ns("slctlanguagefrom")))
         
@@ -262,6 +308,16 @@ chat_server <- function(id, course_data, course_paths){
           model = "creating"
         )
         
+      } else if (input$taskai == "Augment") {
+        
+        answer <- chatR::augment_text(
+          text = input$textin,
+          intensity = input$slctintensity,
+          style = input$slctstyle,
+          explain = input$explainaugment,
+          output = input$slctoutput
+        )
+        
       } else if (input$taskai == "Edit") {
         
         answer <- chatR::edit_text(
@@ -311,7 +367,7 @@ chat_server <- function(id, course_data, course_paths){
         
       } else {
         
-        chatR::analyze_text(text = input$textin, task = input$taskai)
+        answer <- chatR::analyze_text(text = input$textin, task = input$taskai)
         
       }
       
@@ -340,6 +396,35 @@ chat_server <- function(id, course_data, course_paths){
             text = answerAI(), quiet = TRUE, template = FALSE
           )))
         )
+        
+      } else if (input$taskai == "Augment") {
+        
+        if (input$explainaugment){
+          
+          if (input$slctoutput == "markdown"){
+            shiny::HTML(answerAI())
+          } else {
+            
+            shiny::req("corrected_text" %in% base::names(answerAI()))
+            
+            base::list(
+              shiny::fluidRow(
+                shiny::HTML(answerAI()$corrected_text),
+                shiny::tags$br(),
+                kableExtra::kbl(answerAI()$literary_techniques) |>
+                  kableExtra::kable_styling("striped") |>
+                  shiny::HTML()
+              )
+            )
+          }
+        } else {
+          
+          shiny::req("corrected_text" %in% base::names(answerAI()))
+          
+          base::list(
+            shiny::HTML(answerAI()$corrected_text)
+          )
+        }
         
       } else if (input$taskai == "Edit") {
         
